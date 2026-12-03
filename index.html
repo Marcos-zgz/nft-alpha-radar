@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFT Alpha Radar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-6xl mx-auto p-6 space-y-8">
+    
+    <!-- Cabecera -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-4 gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-400">NFT Alpha Radar</h1>
+        <p class="text-sm text-slate-400">Monitor de lanzamientos, tendencias on-chain y control de Whitelists</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="https://opensea.io/drops" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs font-medium">OpenSea Drops ↗</a>
+        <a href="https://magiceden.io/launchpad" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs font-medium">Magic Eden Launchpad ↗</a>
+        <a href="https://blur.io/collections" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs font-medium">Blur Trending ↗</a>
+      </div>
+    </header>
+
+    <!-- Sección 1: Watchlist y Whitelists -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">📋 Mi Radar de Próximos Mints y Whitelists</h2>
+        <div class="space-x-2">
+          <button onclick="exportWatchlist()" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded">Exportar JSON</button>
+          <button onclick="clearWatchlist()" class="text-xs bg-red-950/60 text-red-400 hover:bg-red-900/60 px-2.5 py-1 rounded">Limpiar</button>
+        </div>
+      </div>
+
+      <form id="watchlist-form" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input id="proj-name" type="text" placeholder="Nombre proyecto" required class="bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm" />
+        <select id="proj-chain" class="bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm">
+          <option value="Ethereum">Ethereum</option>
+          <option value="Solana">Solana</option>
+          <option value="Base">Base</option>
+          <option value="Ordinals">Bitcoin Ordinals</option>
+        </select>
+        <input id="proj-date" type="text" placeholder="Fecha/Hora (ej. 10 Dic 18:00)" class="bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm" />
+        <select id="proj-status" class="bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm">
+          <option value="Investigando">🔍 Investigando</option>
+          <option value="Whitelist OK">✅ Whitelist OK</option>
+          <option value="Mint Público">🚀 Mint Público</option>
+        </select>
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded px-4 py-2 text-sm">Añadir</button>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2">Proyecto</th>
+              <th class="py-2">Red</th>
+              <th class="py-2">Fecha Mint</th>
+              <th class="py-2">Estado</th>
+              <th class="py-2 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="watchlist-body" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sección 2: Verificador Rápido de Contratos -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <h2 class="text-lg font-semibold text-white">🛡️ Auditoría Rápida de Contrato (Pre-Mint)</h2>
+      <div class="flex flex-col md:flex-row gap-3">
+        <input id="contract-input" type="text" placeholder="Pega dirección del contrato (0x...)" class="flex-1 bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm font-mono" />
+        <select id="explorer-select" class="bg-slate-950 border border-slate-700 rounded px-3 py-2 text-sm">
+          <option value="https://etherscan.io/address/">Ethereum (Etherscan)</option>
+          <option value="https://basescan.org/address/">Base (Basescan)</option>
+          <option value="https://polygonscan.com/address/">Polygon (Polygonscan)</option>
+        </select>
+        <button onclick="openExplorer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded px-4 py-2 text-sm">Inspeccionar Código ↗</button>
+      </div>
+      <div class="text-xs text-slate-400 grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">
+        <div>☑️ Verificar check verde en pestaña <strong>Contract</strong></div>
+        <div>☑️ Confirmar enlace desde canal bloqueado en Discord/X</div>
+        <div>☑️ Usar <strong>Burner Wallet</strong> con saldo exacto</div>
+        <div>☑️ Comprobar seguidores reales / Alpha callers en X</div>
+      </div>
+    </section>
+
+    <!-- Sección 3: Datos en tiempo real (CoinGecko NFT List) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">🔥 Colecciones Referencia en Mercado</h2>
+        <button onclick="fetchMarketData()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded">Actualizar API</button>
+      </div>
+      <div id="market-status" class="text-xs text-slate-400">Cargando datos...</div>
+      <div class="overflow-x-auto max-h-80">
+        <table class="w-full text-left text-sm">
+          <thead class="text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-900">
+            <tr>
+              <th class="py-2">Colección</th>
+              <th class="py-2">Símbolo</th>
+              <th class="py-2">Red</th>
+              <th class="py-2">Contrato</th>
+            </tr>
+          </thead>
+          <tbody id="market-body" class="divide-y divide-slate-800/60 font-mono text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
